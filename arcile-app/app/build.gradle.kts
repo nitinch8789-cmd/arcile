@@ -74,7 +74,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            manifestPlaceholders["appLabel"] = "Arcile Debug"
+            manifestPlaceholders["appLabel"] = "Files Pixel"
             enableUnitTestCoverage = true
         }
         release {
@@ -83,7 +83,7 @@ android {
             }
             isMinifyEnabled = true
             isShrinkResources = true
-            manifestPlaceholders["appLabel"] = "Arcile"
+            manifestPlaceholders["appLabel"] = "Files Pixel"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -119,7 +119,7 @@ androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
             val version = output.versionName.get() ?: "0.0.0"
-            output.outputFileName.set("Arcile-$version.apk")
+            output.outputFileName.set("Files-Pixel-$version.apk")
         }
         val version = variant.outputs.single().versionName.get() ?: "0.0.0"
         val nameBundle = tasks.register<NameBundleTask>(
@@ -127,7 +127,7 @@ androidComponents {
         )
         variant.artifacts.use(nameBundle)
             .wiredWithFiles(NameBundleTask::inputBundle, NameBundleTask::outputBundle)
-            .withName("Arcile-$version.aab")
+            .withName("Files-Pixel-$version.aab")
             .toTransform(SingleArtifact.BUNDLE)
     }
 }
