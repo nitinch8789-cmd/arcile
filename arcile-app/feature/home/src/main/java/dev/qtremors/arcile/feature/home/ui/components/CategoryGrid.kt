@@ -168,7 +168,13 @@ internal fun CategoryItem(
         // the toolbar buttons, Quick Access and menus.
         Surface(
             shape = RoundedCornerShape(iconCorner),
-            color = color.copy(alpha = CATEGORY_CIRCLE_ALPHA).compositeOver(MaterialTheme.colorScheme.surface),
+            // A restrained translucent tint and hairline outline create a glass-like tile
+            // while keeping the AMOLED canvas visible beneath it.
+            color = color.copy(alpha = 0.10f),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                color.copy(alpha = 0.30f)
+            ),
             modifier = Modifier.size(64.dp)
         ) {
             Icon(
