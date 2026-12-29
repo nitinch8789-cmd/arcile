@@ -20,55 +20,39 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Create edge-to-edge launcher icons
+      - name: Create adaptive launcher icon with dark background
         run: |
           python -m pip install --quiet Pillow
           python - <<'PY'
-          from PIL import Image, ImageFilter
+          from PIL import Image
           import zipfile, io, os
           archive = zipfile.ZipFile("arcile-full-icon-pack.zip")
           source = Image.open(io.BytesIO(archive.read("ic_launcher-playstore.png"))).convert("RGBA")
-          # Isolate the folder artwork; exclude the tiny detached sparkle.
+          # Isolate the folder artwork only; exclude detached sparkle and whitespace.
           artwork = source.crop((55, 95, 455, 415))
           artwork = artwork.crop(artwork.getchannel("A").getbbox())
-          sizes = {"mdpi":48, "hdpi":72, "xhdpi":96, "xxhdpi":144, "xxxhdpi":192}
-          root = "arcile-app/app/src/main/res"
-          for density, size in sizes.items():
-              icon_art = artwork.copy()
-              # Fill almost the entire icon width. Keep original aspect ratio.
-              target_w = int(size * 1.18)
-              target_h = int(size * 1.18)
-              icon_art.thumbnail((target_w, target_h), Image.Resampling.LANCZOS)
-              # Slightly crop overflow so launcher mask cannot shrink the artwork.
-              canvas = Image.new("RGBA", (size, size), (12, 14, 22, 255))
-              bg = Image.new("RGBA", (size, size), (12, 14, 22, 255))
-              # Subtle dark violet/blue edge-to-edge backdrop, no white tile.
-              px = bg.load()
-              for y in range(size):
-                  for x in range(size):
-                      glow = max(0.0, 1.0 - (((x-size*0.5)**2 + (y-size*0.48)**2)**0.5)/(size*0.8))
-                      px[x,y] = (int(12+10*glow), int(14+3*glow), int(22+22*glow), 255)
-              canvas = bg
-              x = (size - icon_art.width)//2
-              y = (size - icon_art.height)//2
-              # Crop artwork to the square viewport, not shrink it to fit.
-              layer = Image.new("RGBA", (size, size), (0,0,0,0))
-              layer.alpha_composite(icon_art, (x,y))
-              canvas.alpha_composite(layer)
-              folder = os.path.join(root, "mipmap-" + density)
-              os.makedirs(folder, exist_ok=True)
-              canvas.save(os.path.join(folder, "ic_launcher.png"))
-              canvas.save(os.path.join(folder, "ic_launcher_round.png"))
+          # Adaptive foreground is 108dp; artwork intentionally extends to the mask edges.
+          fg = Image.new("RGBA", (432, 432), (0,0,0,0))
+          artwork.thumbnail((420, 420), Image.Resampling.LANCZOS)
+          fg.alpha_composite(artwork, ((432-artwork.width)//2, (432-artwork.height)//2))
+          out = "arcile-app/app/src/main/res/drawable-nodpi"
+          os.makedirs(out, exist_ok=True)
+          fg.save(os.path.join(out, "arcile_launcher_foreground.png"))
           PY
           APP_RES="arcile-app/app/src/main"
-          rm -f "$APP_RES/res/mipmap-anydpi/ic_launcher.xml"
-          rm -f "$APP_RES/res/mipmap-anydpi/ic_launcher_round.xml"
+          mkdir -p "$APP_RES/res/mipmap-anydpi" "$APP_RES/res/values"
+          cat > "$APP_RES/res/mipmap-anydpi/ic_launcher.xml" <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/arcile_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          cp "$APP_RES/res/mipmap-anydpi/ic_launcher.xml" "$APP_RES/res/mipmap-anydpi/ic_launcher_round.xml"
+          cat > "$APP_RES/res/values/ic_launcher_background.xml" <<'XML'
+          <resources>
+              <color name="ic_launcher_background">#0C0E16</color>
+          </resources>
+          XML
           rm -f "$APP_RES/res/mipmap-anydpi/README.txt"
           rm -f "$APP_RES/res/mipmap-"*/ic_launcher.webp
           rm -f "$APP_RES/res/mipmap-"*/ic_launcher_round.webp
