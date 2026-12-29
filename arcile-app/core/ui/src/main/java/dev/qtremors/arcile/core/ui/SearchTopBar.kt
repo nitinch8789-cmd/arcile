@@ -56,7 +56,10 @@ fun SearchTopBar(
 ) {
     val placeholderText = placeholder ?: stringResource(R.string.search_files_placeholder)
 
-    Surface(color = MaterialTheme.colorScheme.surface) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        tonalElevation = 2.dp
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -80,7 +83,7 @@ fun SearchTopBar(
             Spacer(Modifier.width(8.dp))
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp)
