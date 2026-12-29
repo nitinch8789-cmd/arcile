@@ -36,11 +36,11 @@ jobs:
 
       - name: Build debug APK
         working-directory: arcile-app
-        run: ./gradlew --no-daemon :app:assembleDebug
+        run: bash ./gradlew --no-daemon :app:assembleDebug
 
       - name: Run Home and Browser regression tests
         working-directory: arcile-app
-        run: ./gradlew --no-daemon :feature:home:testDebugUnitTest :feature:browser:testDebugUnitTest
+        run: bash ./gradlew --no-daemon :feature:home:testDebugUnitTest :feature:browser:testDebugUnitTest
 
       - name: Upload debug APK
         if: success()
