@@ -500,8 +500,8 @@ internal fun SettingsNavigationRow(
             }
         },
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.88f)
         ),
         modifier = modifier.height(IntrinsicSize.Min)
     )
