@@ -192,7 +192,7 @@ private fun MountedStorageSummaryCard(
                         Text(
                             text = stringResource(R.string.storage_amount_free, formatFileSize(androidx.compose.ui.platform.LocalContext.current, displayFree)),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 } else {
@@ -212,7 +212,7 @@ private fun MountedStorageSummaryCard(
                                 .width(96.dp)
                                 .height(16.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f))
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                         )
                     }
                 }
@@ -243,7 +243,7 @@ private fun MountedStorageSummaryCard(
 
 @Composable
 internal fun CategoryLegendPlaceholder(
-    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
+    contentColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
