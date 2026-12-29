@@ -9,6 +9,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -143,8 +144,9 @@ private fun MountedStorageSummaryCard(
                         stiffness = Spring.StiffnessLow
                     )
                 ),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f)),
             shape = MaterialTheme.shapes.extraLarge
         ) {
             Column(modifier = Modifier.padding(MaterialTheme.spacing.large)) {
@@ -185,7 +187,7 @@ private fun MountedStorageSummaryCard(
                         Text(
                             text = stringResource(R.string.storage_amount_used, formatFileSize(androidx.compose.ui.platform.LocalContext.current, displayUsed)),
                             style = MaterialTheme.typography.bodyMediumMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(R.string.storage_amount_free, formatFileSize(androidx.compose.ui.platform.LocalContext.current, displayFree)),
@@ -203,7 +205,7 @@ private fun MountedStorageSummaryCard(
                                 .width(96.dp)
                                 .height(16.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f))
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
                         )
                         Box(
                             modifier = Modifier
