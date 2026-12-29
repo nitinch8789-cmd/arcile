@@ -351,7 +351,9 @@ fun ArcileTopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = containerColor,
+            // Keep the existing selection color; normal browsing uses a translucent AMOLED glass surface.
+            containerColor = if (selectionCount > 0) containerColor else MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.98f),
             titleContentColor = MaterialTheme.colorScheme.onSurface
         )
     )
