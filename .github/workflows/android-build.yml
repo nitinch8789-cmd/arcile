@@ -34,15 +34,39 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Apply full launcher icon pack
+      - name: Apply enlarged full launcher artwork
         run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          import zipfile, io, os
+          archive = zipfile.ZipFile("arcile-full-icon-pack.zip")
+          source = Image.open(io.BytesIO(archive.read("ic_launcher-playstore.png"))).convert("RGBA")
+          # Crop to the main folder artwork, excluding the detached sparkle.
+          artwork = source.crop((55, 95, 455, 415))
+          alpha = artwork.getchannel("A")
+          bbox = alpha.getbbox()
+          artwork = artwork.crop(bbox)
+          sizes = {"mdpi":48, "hdpi":72, "xhdpi":96, "xxhdpi":144, "xxxhdpi":192}
+          root = "arcile-app/app/src/main/res"
+          for density, size in sizes.items():
+              canvas = Image.new("RGBA", (size, size), (0,0,0,0))
+              max_side = int(size * 0.94)
+              artwork.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+              x = (size - artwork.width)//2
+              y = (size - artwork.height)//2
+              canvas.alpha_composite(artwork, (x,y))
+              folder = os.path.join(root, "mipmap-" + density)
+              os.makedirs(folder, exist_ok=True)
+              canvas.save(os.path.join(folder, "ic_launcher.png"))
+              canvas.save(os.path.join(folder, "ic_launcher_round.png"))
+          PY
           APP_RES="arcile-app/app/src/main"
           rm -f "$APP_RES/res/mipmap-anydpi/ic_launcher.xml"
           rm -f "$APP_RES/res/mipmap-anydpi/ic_launcher_round.xml"
+          rm -f "$APP_RES/res/mipmap-anydpi/README.txt"
           rm -f "$APP_RES/res/mipmap-"*/ic_launcher.webp
           rm -f "$APP_RES/res/mipmap-"*/ic_launcher_round.webp
-          unzip -o arcile-full-icon-pack.zip -d "$APP_RES"
-          rm -f "$APP_RES/res/mipmap-anydpi/README.txt"
 
       - name: Build debug APK
         working-directory: arcile-app
