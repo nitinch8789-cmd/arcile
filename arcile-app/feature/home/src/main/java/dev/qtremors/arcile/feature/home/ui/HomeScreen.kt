@@ -240,6 +240,7 @@ internal fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(padding)
                 .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
         ) {
