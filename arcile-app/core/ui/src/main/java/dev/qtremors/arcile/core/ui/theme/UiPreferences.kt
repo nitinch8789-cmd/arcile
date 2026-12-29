@@ -3,9 +3,10 @@ package dev.qtremors.arcile.core.ui.theme
 const val DefaultCustomAccentHex = "#6750A4"
 
 data class UiPreferences(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    // AMOLED-first defaults: start dark and use true black backgrounds on OLED displays.
+    val themeMode: ThemeMode = ThemeMode.DARK,
     /** Black pages and near-black cards whenever the theme is dark; custom themes keep their own. */
-    val pureBlack: Boolean = false,
+    val pureBlack: Boolean = true,
     val accentColor: AccentColor = AccentColor.DYNAMIC,
     /** The default theme's own accent, used when [accentColor] is [AccentColor.CUSTOM]. */
     val customAccentColorHex: String = DefaultCustomAccentHex,
