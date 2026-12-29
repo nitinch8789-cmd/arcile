@@ -118,7 +118,7 @@ internal fun QuickAccessListItem(
         onClick = onNavigate,
         shapes = dev.qtremors.arcile.core.ui.theme.expressiveSegmentedShapes(index = index, count = count),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)
         ),
         modifier = modifier
             .fillMaxWidth()
