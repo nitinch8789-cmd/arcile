@@ -1,6 +1,7 @@
 package dev.qtremors.arcile.feature.home.ui.components
 
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -77,7 +78,8 @@ internal fun QuickAccessGrid(
                     Surface(
                         onClick = withTapHaptic(openFolder),
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f)),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
