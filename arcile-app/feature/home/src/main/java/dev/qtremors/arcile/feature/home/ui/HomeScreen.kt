@@ -24,9 +24,12 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -234,167 +237,56 @@ internal fun HomeScreen(
         }
     ) { padding ->
 
-        val pullRefreshState = rememberPullToRefreshState()
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.large),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
         ) {
-            PullToRefreshBox(
-                isRefreshing = state.isPullToRefreshing,
-                onRefresh = contentIntents.refresh,
-                state = pullRefreshState,
-                modifier = Modifier.fillMaxSize(),
-                indicator = {
-                    ArcilePullRefreshIndicator(
-                        isRefreshing = state.isPullToRefreshing,
-                        state = pullRefreshState
+            Card(
+                onClick = navigationIntents.openFileBrowser,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(MaterialTheme.spacing.large),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Folder,
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = stringResource(R.string.internal_storage),
+                        style = MaterialTheme.typography.titleMediumBold
                     )
                 }
+            }
+            Card(
+                onClick = { navigationIntents.navigateToPath("/storage/emulated/0/Download") },
+                modifier = Modifier.fillMaxWidth()
             ) {
-                ArcileAdaptiveFeed(
-                    minHorizontalPadding = 0.dp,
-                    topPadding = 0.dp,
-                    bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + MaterialTheme.spacing.screenGutter,
-                    verticalSpacing = 0.dp,
-                    columnSpacing = MaterialTheme.spacing.small
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(MaterialTheme.spacing.large),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
                 ) {
-
-                    if (state.showClassificationPrompt && state.unclassifiedVolumes.isNotEmpty()) {
-                        val volume = state.unclassifiedVolumes.first()
-                        item(
-                            key = "classification_prompt_${volume.id}",
-                            span = StaggeredGridItemSpan.FullLine
-                        ) {
-                            StorageClassificationPrompt(
-                                volume = volume,
-                                onClassify = { kind ->
-                                    contentIntents.setVolumeClassification(
-                                        volume.storageKey,
-                                        kind
-                                    )
-                                },
-                                onDecideLater = { contentIntents.hideClassificationPrompt(volume.storageKey) }
-                            )
-                        }
-                    }
-
-                    val displayedHomeUtilities = state.homeUtilityIds.mapNotNull { id ->
-                        HomeUtilityCatalog.firstOrNull { it.id == id }
-                    }
-                    val visibleSectionIds = state.homeLayoutPreferences.orderedSectionIds.filter { id ->
-                        id in state.homeLayoutPreferences.enabledSectionIds &&
-                            (id != HomeSectionIds.RECENT_FILES || normalizedRecentLimit > 0)
-                    }.takeIf { state.hasLoadedHomePreferences }.orEmpty()
-                    visibleSectionIds.forEachIndexed { index, sectionId ->
-                        item(key = "home_section_$sectionId") {
-                            val definition = HomeSectionCatalog.first { it.id == sectionId }
-                            val action = when (sectionId) {
-                                HomeSectionIds.QUICK_ACCESS -> HomeSectionAction(
-                                    label = stringResource(R.string.manage),
-                                    onClick = navigationIntents.navigateToQuickAccess
-                                )
-                                HomeSectionIds.UTILITIES -> HomeSectionAction(
-                                    label = stringResource(R.string.see_all),
-                                    onClick = navigationIntents.navigateToTools
-                                )
-                                HomeSectionIds.RECENT_FILES -> HomeSectionAction(
-                                    label = stringResource(R.string.see_all),
-                                    onClick = navigationIntents.navigateToRecentFiles
-                                )
-                                else -> null
-                            }
-                            HomeSectionContainer(
-                                title = stringResource(definition.nameRes),
-                                isFirst = index == 0,
-                                action = action
-                            ) {
-                                when (sectionId) {
-                                    HomeSectionIds.STORAGE -> StorageSummaryCard(
-                                        state = state,
-                                        onNavigateToPath = navigationIntents.navigateToPath,
-                                        onOpenStorageDashboard = navigationIntents.openStorageDashboard,
-                                        onOpenFileBrowser = navigationIntents.openFileBrowser
-                                    )
-                                    HomeSectionIds.CATEGORIES -> if (state.hasRestoredCachedHomeData) {
-                                        CategoryGrid(
-                                            categoryStorages = displayedCategoryStorages,
-                                            reserveSizeLine = state.isLoading ||
-                                                state.isCalculatingStorage ||
-                                                displayedCategoryStorages.isEmpty(),
-                                            onCategoryClick = navigationIntents.categoryClick
-                                        )
-                                    } else {
-                                        Spacer(Modifier.fillMaxWidth().height(230.dp))
-                                    }
-                                    HomeSectionIds.QUICK_ACCESS -> QuickAccessGrid(
-                                        quickAccessItems = state.quickAccessItems,
-                                        onOpenFileBrowser = navigationIntents.openFileBrowser,
-                                        onNavigateToPath = navigationIntents.navigateToPath,
-                                        onNavigateToSaf = navigationIntents.navigateToExternalFolder,
-                                        onOpenFile = { path -> navigationIntents.openFileWithContext(path, emptyList()) }
-                                    )
-                                    HomeSectionIds.UTILITIES -> if (displayedHomeUtilities.isNotEmpty()) {
-                                        androidx.compose.foundation.lazy.LazyRow(
-                                            modifier = Modifier.containHorizontalScroll().fillMaxWidth(),
-                                            contentPadding = PaddingValues(
-                                                horizontal = MaterialTheme.spacing.medium
-                                            ),
-                                            horizontalArrangement = Arrangement.spacedBy(
-                                                MaterialTheme.spacing.space12
-                                            )
-                                        ) {
-                                            items(displayedHomeUtilities, key = { it.id }) { utility ->
-                                                Box(modifier = Modifier.width(140.dp)) {
-                                                    ToolCard(
-                                                        ToolItem(
-                                                            stringResource(utility.nameRes),
-                                                            utility.icon
-                                                        ),
-                                                        onClick = {
-                                                            when (utility.action) {
-                                                                UtilityAction.Trash -> navigationIntents.navigateToTrash()
-                                                                UtilityAction.Cleaner -> navigationIntents.navigateToCleaner()
-                                                                UtilityAction.Activity -> navigationIntents.navigateToActivity()
-                                                                UtilityAction.OnlyFiles -> navigationIntents.navigateToOnlyFiles()
-                                                            }
-                                                        }
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                    HomeSectionIds.RECENT_FILES -> when {
-                                        displayedRecentFiles.isEmpty() && !state.isLoading -> EmptyState(
-                                            variant = EmptyStateVariant.Recent,
-                                            title = stringResource(R.string.no_recent_files),
-                                            description = stringResource(R.string.no_recent_files_today_description),
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalPadding = MaterialTheme.spacing.medium
-                                        )
-                                        displayedRecentFiles.isNotEmpty() ->
-                                            dev.qtremors.arcile.feature.home.ui.components.RecentFilesCarousel(
-                                                files = displayedRecentFiles,
-                                                onOpenFile = { path ->
-                                                    navigationIntents.openFileWithContext(
-                                                        path,
-                                                        displayedRecentFiles
-                                                    )
-                                                },
-                                                onNavigateToPath = navigationIntents.navigateToPath,
-                                                onShareFile = contentIntents.shareRecentFile,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                    }
-                                    else -> Unit
-                                }
-                            }
-                        }
-                    }
-
-                    item(span = StaggeredGridItemSpan.FullLine) {
-                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.Download,
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Download",
+                        style = MaterialTheme.typography.titleMediumBold
+                    )
                 }
             }
         }
