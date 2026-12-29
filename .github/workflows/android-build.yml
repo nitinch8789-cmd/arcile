@@ -26,27 +26,41 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Apply full-size launcher artwork
+      - name: Create edge-to-edge launcher icons
         run: |
           python -m pip install --quiet Pillow
           python - <<'PY'
-          from PIL import Image
+          from PIL import Image, ImageFilter
           import zipfile, io, os
           archive = zipfile.ZipFile("arcile-full-icon-pack.zip")
           source = Image.open(io.BytesIO(archive.read("ic_launcher-playstore.png"))).convert("RGBA")
+          # Isolate the folder artwork; exclude the tiny detached sparkle.
           artwork = source.crop((55, 95, 455, 415))
           artwork = artwork.crop(artwork.getchannel("A").getbbox())
           sizes = {"mdpi":48, "hdpi":72, "xhdpi":96, "xxhdpi":144, "xxxhdpi":192}
           root = "arcile-app/app/src/main/res"
           for density, size in sizes.items():
-              # Always resize from the original artwork; never reuse a downscaled density.
               icon_art = artwork.copy()
-              max_side = int(size * 0.98)
-              icon_art.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
-              canvas = Image.new("RGBA", (size, size), (0,0,0,0))
+              # Fill almost the entire icon width. Keep original aspect ratio.
+              target_w = int(size * 1.18)
+              target_h = int(size * 1.18)
+              icon_art.thumbnail((target_w, target_h), Image.Resampling.LANCZOS)
+              # Slightly crop overflow so launcher mask cannot shrink the artwork.
+              canvas = Image.new("RGBA", (size, size), (12, 14, 22, 255))
+              bg = Image.new("RGBA", (size, size), (12, 14, 22, 255))
+              # Subtle dark violet/blue edge-to-edge backdrop, no white tile.
+              px = bg.load()
+              for y in range(size):
+                  for x in range(size):
+                      glow = max(0.0, 1.0 - (((x-size*0.5)**2 + (y-size*0.48)**2)**0.5)/(size*0.8))
+                      px[x,y] = (int(12+10*glow), int(14+3*glow), int(22+22*glow), 255)
+              canvas = bg
               x = (size - icon_art.width)//2
               y = (size - icon_art.height)//2
-              canvas.alpha_composite(icon_art, (x,y))
+              # Crop artwork to the square viewport, not shrink it to fit.
+              layer = Image.new("RGBA", (size, size), (0,0,0,0))
+              layer.alpha_composite(icon_art, (x,y))
+              canvas.alpha_composite(layer)
               folder = os.path.join(root, "mipmap-" + density)
               os.makedirs(folder, exist_ok=True)
               canvas.save(os.path.join(folder, "ic_launcher.png"))
