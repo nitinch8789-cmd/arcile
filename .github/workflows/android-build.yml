@@ -26,15 +26,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Apply enlarged full launcher artwork
+      - name: Apply full-size launcher artwork
         run: |
           python -m pip install --quiet Pillow
           python - <<'PY'
@@ -42,20 +34,19 @@ jobs:
           import zipfile, io, os
           archive = zipfile.ZipFile("arcile-full-icon-pack.zip")
           source = Image.open(io.BytesIO(archive.read("ic_launcher-playstore.png"))).convert("RGBA")
-          # Crop to the main folder artwork, excluding the detached sparkle.
           artwork = source.crop((55, 95, 455, 415))
-          alpha = artwork.getchannel("A")
-          bbox = alpha.getbbox()
-          artwork = artwork.crop(bbox)
+          artwork = artwork.crop(artwork.getchannel("A").getbbox())
           sizes = {"mdpi":48, "hdpi":72, "xhdpi":96, "xxhdpi":144, "xxxhdpi":192}
           root = "arcile-app/app/src/main/res"
           for density, size in sizes.items():
+              # Always resize from the original artwork; never reuse a downscaled density.
+              icon_art = artwork.copy()
+              max_side = int(size * 0.98)
+              icon_art.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
               canvas = Image.new("RGBA", (size, size), (0,0,0,0))
-              max_side = int(size * 0.94)
-              artwork.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
-              x = (size - artwork.width)//2
-              y = (size - artwork.height)//2
-              canvas.alpha_composite(artwork, (x,y))
+              x = (size - icon_art.width)//2
+              y = (size - icon_art.height)//2
+              canvas.alpha_composite(icon_art, (x,y))
               folder = os.path.join(root, "mipmap-" + density)
               os.makedirs(folder, exist_ok=True)
               canvas.save(os.path.join(folder, "ic_launcher.png"))
