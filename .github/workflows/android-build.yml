@@ -1,0 +1,49 @@
+name: Android build and UI regression tests
+
+on:
+  push:
+    branches:
+      - glass-amoled-redesign
+  pull_request:
+    branches:
+      - main
+      - glass-amoled-redesign
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        working-directory: arcile-app
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Run Home and Browser regression tests
+        working-directory: arcile-app
+        run: ./gradlew --no-daemon :feature:home:testDebugUnitTest :feature:browser:testDebugUnitTest
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcile-glass-amoled-debug
+          path: arcile-app/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
