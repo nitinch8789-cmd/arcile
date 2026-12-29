@@ -42,6 +42,7 @@ jobs:
           rm -f "$APP_RES/res/mipmap-"*/ic_launcher.webp
           rm -f "$APP_RES/res/mipmap-"*/ic_launcher_round.webp
           unzip -o arcile-full-icon-pack.zip -d "$APP_RES"
+          rm -f "$APP_RES/res/mipmap-anydpi/README.txt"
 
       - name: Build debug APK
         working-directory: arcile-app
