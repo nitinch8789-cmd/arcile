@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -200,8 +201,12 @@ fun WorkspaceTabsRow(
                                 onLongClick = openMenu
                             ),
                         shape = tabShape,
-                        color = if (selectedTab) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = if (selectedTab) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f)
+                        else MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = if (selectedTab) null else BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+                        ),
                         contentColor = if (selectedTab) MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
@@ -234,8 +239,12 @@ fun WorkspaceTabsRow(
                     }
                     .arcileCombinedClickable(enabled = canAdd, onClick = onNewTab, onLongClick = openNewMenu),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = if (canAdd) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = if (canAdd) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f)
+                else MaterialTheme.colorScheme.surfaceContainerLow,
+                border = if (canAdd) null else BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+                ),
                 contentColor = if (canAdd) MaterialTheme.colorScheme.onPrimaryContainer
                 else MaterialTheme.colorScheme.onSurfaceVariant
             ) {
